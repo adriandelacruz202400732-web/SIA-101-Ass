@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>League of Legends Champions</title>
+  </head>
+
+  <body>
+    <h1>League of Legends Champions</h1>
+
+    <button onclick="loadCharacters()">Load Champions</button>
+
+    <ul id="list"></ul>
+
+    <h2>Add Champion</h2>
+
+    <input type="text" id="name" placeholder="Champion Name" />
+    <input
+      type="text"
+      id="role"
+      placeholder="Role (Top, Jungle, Mid, Bot, Support)"
+    />
+    <input
+      type="text"
+      id="difficulty"
+      placeholder="Difficulty (Easy, Medium, Hard)"
+    />
+    <button onclick="addCharacter()">Add Champion</button>
+
+    <script>
+      const API = '/characters';
+
+      async function loadCharacters() {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+
+        data.forEach((character) => {
+          const li = document.createElement('li');
+
+          li.innerHTML = `
+      <span>
+        CHAMPION: ${character.name || 'Unknown'} |
+        ROLE: ${character.role || 'N/A'} |
+        DIFFICULTY: ${character.difficulty || 'N/A'}
+      </span>
+
+      <span>
+        <button onclick="editCharacter(${character.id})">Edit</button>
+        <button onclick="deleteCharacter(${character.id})">Delete</button>
+      </span>
+    `;
+
+          list.appendChild(li);
+        });
+      }
+
+      async function addCharacter() {
+        const name = document.getElementById('name').value;
+        const role = document.getElementById('role').value;
+        const difficulty = document.getElementById('difficulty').value;
+
+        await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, role, difficulty }),
+        });
+
+        loadCharacters();
+      }
+
+      async function deleteCharacter(id) {
+        await fetch(`${API}/${id}`, { method: 'DELETE' });
+        loadCharacters();
+      }
+
+      async function editCharacter(id) {
+        const name = prompt('Enter new champion name:');
+        const role = prompt('Enter new role:');
+        const difficulty = prompt('Enter new difficulty:');
+
+        await fetch(`${API}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, role, difficulty }),
+        });
+
+        loadCharacters();
+      }
+    </script>
+  </body>
+</html>
